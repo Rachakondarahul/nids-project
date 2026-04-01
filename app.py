@@ -94,12 +94,12 @@ elif page == "Live Prediction":
     col1, col2 = st.columns(2)
 
     with col1:
-        duration = st.number_input("Duration", min_value=0)
-        protocol = st.selectbox("Protocol", ["TCP", "UDP", "ICMP"])
-        src_bytes = st.number_input("Source Bytes", min_value=0)
+        protocol = st.selectbox("Protocol Type", ["tcp", "udp", "icmp"])
+        service = st.selectbox("Service", ["http", "ftp", "smtp", "domain_u", "eco_i", "other"])
+        flag = st.selectbox("Flag", ["SF", "REJ", "S0"])
 
     with col2:
-        service = st.text_input("Service")
+        src_bytes = st.number_input("Source Bytes", min_value=0)
         dst_bytes = st.number_input("Destination Bytes", min_value=0)
 
     if st.button("🚀 Run Detection"):
@@ -108,12 +108,17 @@ elif page == "Live Prediction":
             st.error("⚠️ Model not found! Please run train_model.py first.")
         else:
             try:
-                protocol_encoded = encoder.transform([protocol])[0]
+                # Retrieve individual encoders
+                encoders = encoder
+                protocol_encoded = encoders['protocol_type'].transform([protocol])[0]
+                service_encoded = encoders['service'].transform([service])[0]
+                flag_encoded = encoders['flag'].transform([flag])[0]
 
                 # Using DataFrame ensures feature names align with training
                 input_data = pd.DataFrame([{
-                    "duration": duration,
                     "protocol_type": protocol_encoded,
+                    "service": service_encoded,
+                    "flag": flag_encoded,
                     "src_bytes": src_bytes,
                     "dst_bytes": dst_bytes
                 }])
