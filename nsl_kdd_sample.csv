@@ -1,0 +1,7 @@
+duration,protocol_type,src_bytes,dst_bytes,label
+0,tcp,181,5450,normal
+0,udp,239,486,normal
+2,tcp,235,1337,attack
+0,icmp,0,0,attack
+3,tcp,199,420,normal
+5,udp,300,1000,attack
